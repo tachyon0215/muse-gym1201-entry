@@ -25,8 +25,22 @@ def validate(text: str) -> None:
         raise ValueError("entry must be a single line")
 
 
+def excuse_profile(text: str) -> dict:
+    body = text[:-1] if text.endswith("\n") else text
+    lowered = body.lower()
+    return {
+        "characters": len(body),
+        "words": len(lowered.split()),
+        "blames_the_tracker": "fitness tracker" in lowered,
+        "ends_on_the_verdict": lowered.rstrip(".").endswith("never moved"),
+    }
+
+
 def main() -> None:
     validate(TEXT)
+    profile = excuse_profile(TEXT)
+    if not profile["blames_the_tracker"] or not profile["ends_on_the_verdict"]:
+        raise ValueError("excuse lost its tracker or its closing verdict")
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "entry.txt").write_bytes(TEXT.encode("utf-8"))
